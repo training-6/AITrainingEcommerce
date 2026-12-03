@@ -4,7 +4,8 @@ Reads the course slug from st.query_params[routes.COURSE_PARAM].
 
 Stories: US-201 details (U1-04), US-202 locked syllabus preview (U1-10),
 US-203 seat meter (U1-11), US-205 related courses / next in path (U1-12),
-US-204 add to cart (U1-15), US-206 reviews: stars, comments, helpful votes.
+US-204 add to cart (U1-15), US-206 reviews: stars, comments, helpful votes,
+US-207 like / dislike the course.
 """
 
 import streamlit as st
@@ -17,13 +18,14 @@ from app.components.course_card import (
     level_tag,
     shopper_course_ids,
 )
+from app.components.course_votes import course_vote_buttons
 from app.components.path_map import path_node_map, path_nodes_for
 from app.components.seat_meter import seat_meter, seat_state
 from app.components.states import error_state, flash, load_or_stop, not_found
 from app.components.xp import xp_pill
 from app.config import routes
-from app.models.domain import ADMIN_ROLES, Course, RatingSummary, Review
-from app.services import auth, catalog, reviews
+from app.models.domain import ADMIN_ROLES, Course, CourseVotes, RatingSummary, Review
+from app.services import auth, catalog, course_votes, reviews
 from app.utils.log import get_logger
 from app.utils.text import escape_markdown, format_price
 
@@ -206,6 +208,41 @@ def reviews_section(course: Course, loaded: tuple[RatingSummary, list[Review]] |
             handle_review_action(review, action)
 
 
+def load_course_votes(course_id: int) -> CourseVotes | None:
+    """Like / dislike counts, or None if they can't load (the page must still work)."""
+    try:
+        return course_votes.get_course_votes(course_id)
+    except Exception:
+        logger.warning("course votes unavailable on course detail", exc_info=True)
+        return None
+
+
+def course_votes_row(course: Course, votes: CourseVotes | None) -> None:
+    """US-207: thumbs up / down on the course. Only owners may vote (the database checks too)."""
+    if votes is None:
+        return  # extra information only: skip it quietly rather than break the page
+    if user is None:
+        reason = "Sign in and own this course to vote."
+    elif not is_owned:
+        reason = "Only learners who own this course can vote."
+    else:
+        reason = ""
+    clicked = course_vote_buttons(
+        votes, can_vote=user is not None and is_owned, disabled_reason=reason
+    )
+    if clicked is None:
+        return
+    clicked_value = course_votes.VOTE_LIKE if clicked == "like" else course_votes.VOTE_DISLIKE
+    # Clicking the thumb you already picked takes the vote back (same rule as review votes).
+    result = course_votes.vote_on_course(
+        course["id"], reviews.next_vote(votes["my_vote"], clicked_value)
+    )
+    if not result.ok:
+        st.error(result.message, icon=":material/error:")
+        return
+    st.rerun()  # reload so the counts and the filled thumb are fresh
+
+
 def bullet_list(heading: str, items: list[str], icon: str, empty_text: str) -> None:
     st.subheader(heading)
     if not items:
@@ -243,6 +280,7 @@ with st.container(horizontal=True, gap="small"):
 review_data = load_reviews(course["id"])
 if review_data is not None:
     review_ui.rating_line(review_data[0])  # "★★★★☆ 4.3 out of 5 · 12 reviews" under the title
+course_votes_row(course, load_course_votes(course["id"]))
 
 main_column, side_column = st.columns([3, 2], gap="large")
 with main_column:

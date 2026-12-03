@@ -88,6 +88,8 @@ IDs: `profiles.id` / user ids are uuid strings; every other id (course, category
 | reviews | `delete_my_review` | `course_id: int` | US-206 | `ActionResult` | real |
 | reviews | `vote` | `review_id: int, vote_value: int` (1, -1 or 0) | US-206 | `ActionResult` | real |
 | reviews | `set_hidden` | `review_id: int, hidden: bool` | US-206 (staff) | `ActionResult` | real |
+| course_votes | `get_course_votes` | `course_id: int` | US-207 | `CourseVotes` (`like_count`, `dislike_count`, `my_vote`) | real |
+| course_votes | `vote_on_course` | `course_id: int, vote_value: int` (1, -1 or 0) | US-207 | `ActionResult` | real |
 
 ## Database calls the services rely on
 
@@ -110,6 +112,8 @@ IDs: `profiles.id` / user ids are uuid strings; every other id (course, category
 | RPC `delete_my_review(p_course_id)` | `reviews.delete_my_review` | Migration 0035. Votes are deleted with the review. |
 | RPC `vote_on_review(p_review_id, p_vote)` | `reviews.vote` | Migration 0035. `p_vote` is 1, -1 or 0 (remove). Errors `NOT_SIGNED_IN`, `INVALID_VOTE`, `REVIEW_NOT_FOUND`, `OWN_REVIEW`. |
 | RPC `set_review_hidden(p_review_id, p_hidden)` | `reviews.set_hidden` | Migration 0035. Staff only (`NOT_ALLOWED`), audited as `review_hide` / `review_unhide`. Map all review errors with `reviews.REVIEW_ERRORS`. |
+| RPC `get_course_votes(p_course_id)` | `course_votes.get_course_votes` | Migration 0036. Public. Returns `{like_count, dislike_count, my_vote}` (`my_vote` 0 for guests). Never says who voted. |
+| RPC `vote_on_course(p_course_id, p_vote)` | `course_votes.vote_on_course` | Migration 0036. Owners only. `p_vote` is 1, -1 or 0 (remove). Errors `NOT_SIGNED_IN`, `INVALID_VOTE`, `COURSE_NOT_FOUND`, `NOT_A_BUYER`; map them with `course_votes.COURSE_VOTE_ERRORS`. |
 | `email_outbox_one_welcome_per_user` | `email_outbox.save_welcome_email` | Migration 0030. A second welcome email hits 23505 and is treated as "already saved". RLS allows a welcome draft only for yourself, to your own email address. |
 
 ## Shared UI components (`app/components/`)

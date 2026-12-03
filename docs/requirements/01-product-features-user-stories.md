@@ -141,6 +141,16 @@ As a **customer who owns a course**, I want to give it 1 to 5 stars and an optio
 - AC8: All rules are enforced by database functions and RLS (migration `0035_course_reviews.sql`), not only by the page. Review text is always shown as plain text.
 - AC9: Writing a review earns no XP or badges (US-606: rewards would push people to review for points, not honestly). If reviews can't load, the rest of the course page still works.
 
+### US-207 Like or dislike a course · Could
+As a **customer who owns a course**, I want to give the whole course a thumbs up or a thumbs down, and as **any visitor** I want to see how many learners liked or disliked it, so that I get a quick signal about the course without reading every review.
+
+- AC1: The course page shows "Like · n" (thumbs up) and "Dislike · n" (thumbs down) under the course title, with the count in text on each button, never icons alone.
+- AC2: Only signed-in learners who own the course through a confirmed order can vote. Guests see "Sign in and own this course to vote"; signed-in non-owners see "Only learners who own this course can vote". Both still see the counts.
+- AC3: One vote per learner per course. Clicking the other thumb changes the vote; clicking the same thumb again removes it. The thumb you picked is shown filled.
+- AC4: Votes are anonymous: the page and the database function return only the counts and your own vote, never who voted.
+- AC5: All rules are enforced by database functions and RLS (migration `0036_course_votes.sql`), not only by the page. Unpublished courses can't be voted on.
+- AC6: Voting earns no XP or badges (US-606). If the counts can't load, the buttons are left out and the rest of the course page still works.
+
 ---
 
 ## E3 - Add to Cart

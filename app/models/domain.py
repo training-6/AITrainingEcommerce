@@ -324,3 +324,12 @@ class RatingSummary(TypedDict):
     review_count: int
     average_rating: float  # 0.0 when there are no reviews
     star_counts: dict[int, int]  # {5: 10, 4: 3, 3: 0, 2: 1, 1: 0}
+
+
+# ---------------------------------------------------------------- course votes (US-207)
+class CourseVotes(TypedDict):
+    """Thumbs up / down on a whole course. Only counts and MY vote: never who voted."""
+
+    like_count: int
+    dislike_count: int
+    my_vote: int  # 1 = I liked it, -1 = I disliked it, 0 = no vote (or a guest)

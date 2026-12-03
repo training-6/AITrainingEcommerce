@@ -133,6 +133,11 @@ begin
   get diagnostics v_rows = row_count;
   raise notice 'Deleted % review(s)', v_rows;
 
+  -- Course likes / dislikes need a purchase too (US-207), so they go as well.
+  delete from public.course_votes;
+  get diagnostics v_rows = row_count;
+  raise notice 'Deleted % course vote(s)', v_rows;
+
   -- 2c. XP and badges back to "just signed up": keep only +50 for registering and First Step.
   delete from public.xp_events where action <> 'register';
   delete from public.user_badges where badge_code <> 'first_step';

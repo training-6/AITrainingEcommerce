@@ -81,6 +81,7 @@ To be finalized as SQL migrations in `supabase/migrations/`.
 | `audit_log` | Admin actions | id, actor_id, action, entity, entity_id, before, after, created_at |
 | `course_reviews` | One review per learner per course (US-206) | id, course_id, user_id, rating (1-5), comment, is_hidden, created_at, updated_at |
 | `review_votes` | Helpful / not helpful votes on reviews (US-206) | review_id, user_id, vote (+1 / -1), created_at |
+| `course_votes` | Like / dislike votes on a whole course, owners only (US-207) | course_id, user_id, vote (+1 / -1), created_at, updated_at |
 
 Key database function: `place_order(idempotency_key)` handles checkout, seat deduction, XP and badges in one transaction.
 
