@@ -23,10 +23,12 @@ This guide sets up every table, security rule, function and the image bucket in 
 | `migrations/0020_email_outbox_one_per_order.sql` | One confirmation email per order (unique `order_id`), so a customer can't add a fake second email |
 | `migrations/0025_admin_save_children.sql` | Admin functions that save a course's modules and path steps, and a path's course list, in one transaction |
 | `migrations/0030_email_drafts.sql` | Turns `email_outbox` into the app's own email service: every email (order confirmation, welcome) is saved as a draft and never sent. One welcome email per user, only to their own address |
+| `migrations/0035_course_reviews.sql` | Course reviews (US-206): `course_reviews`, `review_votes`, and the functions to read, write, vote on and hide reviews. Only buyers review; reviews are anonymous |
 | `seed/01_catalog.sql` | 4 categories, 14 courses with modules, 3 learning paths, path badges |
 | `seed/02_sample_orders.sql` | Sample orders for the demo customers (needs the demo users first) |
 | `tests/place_order_test.sql` | Proves checkout cannot over-book or run twice (rolls everything back) |
 | `tests/rls_test.sql` | Security-rule break test: tries every role against every table (rolls everything back) |
+| `tests/reviews_test.sql` | Proves the review rules: only buyers review, no self-votes, staff-only hiding, anonymous list (rolls everything back) |
 | `../scripts/reset_demo.sql` | Resets learner data between classes; dry run by default (see `scripts/README.md`) |
 
 The order matters: each file uses things made by the files before it.
@@ -35,7 +37,7 @@ The order matters: each file uses things made by the files before it.
 
 1. Open the Supabase dashboard and pick your **DEV** project. Check the project name at the top before you continue.
 2. Go to **SQL Editor** and click **New query**.
-3. For each file in `supabase/migrations/`, **in number order (0001 to 0014, then 0020, 0025 and 0030)**:
+3. For each file in `supabase/migrations/`, **in number order (0001 to 0014, then 0020, 0025, 0030 and 0035)**:
    1. Open the file in VS Code, select all, copy.
    2. Paste into the SQL editor and click **Run**.
    3. Wait for "Success. No rows returned". If you get an error, stop and read it. Do not skip a file.
@@ -43,7 +45,7 @@ The order matters: each file uses things made by the files before it.
 5. Create the demo users and set their roles: follow [demo-accounts.md](demo-accounts.md).
 6. Run `supabase/seed/01_catalog.sql` in the SQL editor.
 7. Run `supabase/seed/02_sample_orders.sql`. The "Messages" tab shows which sample orders were created or skipped.
-8. Run `supabase/tests/place_order_test.sql`, then `supabase/tests/rls_test.sql`. You should see only `PASS` notices and no `ERROR`. It ends with `ROLLBACK`, so it leaves nothing behind.
+8. Run `supabase/tests/place_order_test.sql`, then `supabase/tests/rls_test.sql`, then `supabase/tests/reviews_test.sql`. You should see only `PASS` notices and no `ERROR`. It ends with `ROLLBACK`, so it leaves nothing behind.
 
 Running a migration twice gives "already exists" errors. That is expected: each migration is meant to be applied once. The seed files are safe to run again.
 

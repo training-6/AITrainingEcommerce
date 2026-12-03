@@ -128,6 +128,19 @@ As a **guest or customer**, I want to see related courses and the next course in
 
 - AC1: Shows up to 4 courses from the same path or category, excluding the current one.
 
+### US-206 Course reviews and helpful votes · Should
+As a **customer who owns a course**, I want to give it 1 to 5 stars and an optional comment, and as **any visitor** I want to read other learners' reviews and see which ones others found helpful, so that I can decide whether a course is right for me.
+
+- AC1: The course page shows the average rating (one decimal), the number of reviews, and a bar for each star level (5 to 1). The rating is always written in words too ("4.5 out of 5"), never stars alone. With no reviews it shows "No reviews yet".
+- AC2: Only signed-in learners who own the course through a confirmed order can write a review. Guests see "Sign in and own this course to write a review"; signed-in non-owners see "Only learners who own this course can write a review".
+- AC3: A review is 1 to 5 stars (required) and a comment (optional, at most 1,000 characters). One review per learner per course: writing again edits it, and the author can delete it.
+- AC4: Reviews are anonymous. Every review is labelled "Verified learner" (or "You" for your own); no name, email or avatar is shown to anyone, including staff on the page.
+- AC5: Any signed-in user can mark someone else's review "Helpful" (thumbs up) or "Not helpful" (thumbs down) and sees the count of each. Clicking the same thumb again removes the vote. You can't vote on your own review; guests see the counts but can't vote.
+- AC6: Reviews are listed most helpful first (helpful minus not helpful, then newest); your own review is shown at the top.
+- AC7: Staff and owner can hide a review and show it again. A hidden review is left out of the average and the list for everyone else; its author still sees it with a "Hidden by staff" note, and editing it does not unhide it. Every hide/show is written to the audit log.
+- AC8: All rules are enforced by database functions and RLS (migration `0035_course_reviews.sql`), not only by the page. Review text is always shown as plain text.
+- AC9: Writing a review earns no XP or badges (US-606: rewards would push people to review for points, not honestly). If reviews can't load, the rest of the course page still works.
+
 ---
 
 ## E3 - Add to Cart
@@ -434,6 +447,6 @@ All seed content must be fictional, age-appropriate, and must not use real peopl
 - Real payments, refunds, invoices, taxes, coupons.
 - Sending real emails (including Supabase auth emails).
 - Delivering course content / video player / LMS features.
-- Product reviews and ratings.
+- Named or public reviewer profiles, review replies, and review photos (course reviews themselves are in scope: US-206).
 - Social login (Google, GitHub).
 - Multi-language and multi-currency.

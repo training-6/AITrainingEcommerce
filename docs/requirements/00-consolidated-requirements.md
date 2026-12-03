@@ -79,6 +79,8 @@ To be finalized as SQL migrations in `supabase/migrations/`.
 | `xp_events` | XP history | id, user_id, action, points, created_at |
 | `badges` / `user_badges` | Badge definitions and awards | code, name, description, icon / user_id, badge_code, awarded_at |
 | `audit_log` | Admin actions | id, actor_id, action, entity, entity_id, before, after, created_at |
+| `course_reviews` | One review per learner per course (US-206) | id, course_id, user_id, rating (1-5), comment, is_hidden, created_at, updated_at |
+| `review_votes` | Helpful / not helpful votes on reviews (US-206) | review_id, user_id, vote (+1 / -1), created_at |
 
 Key database function: `place_order(idempotency_key)` handles checkout, seat deduction, XP and badges in one transaction.
 
@@ -86,7 +88,7 @@ Key database function: `place_order(idempotency_key)` handles checkout, seat ded
 
 **In scope:** the features in section 3, seed data (4 categories, 12-16 courses, 3 paths, demo accounts), deployment guide.
 
-**Out of scope:** real payments, taxes, coupons, real emails (including auth emails), course content delivery/LMS, reviews, social login, MFA, multi-language, multi-currency.
+**Out of scope:** real payments, taxes, coupons, real emails (including auth emails), course content delivery/LMS, named or public reviewer profiles (anonymous course reviews are in scope, US-206), social login, MFA, multi-language, multi-currency.
 
 ## 8. Open questions
 

@@ -79,6 +79,15 @@ IDs: `profiles.id` / user ids are uuid strings; every other id (course, category
 | admin | `get_dashboard_metrics` | – | US-708 (U3-11) | `DashboardMetrics` | real |
 | admin | `list_users` | – | US-709 (U3-10) | `list[UserRow]` | real |
 | admin | `change_user_role` | `user_id: str, new_role: Role` | US-709 (U3-10) | `ActionResult` | real |
+| reviews | `get_rating_summary` | `course_id: int` | US-206 | `RatingSummary` | real |
+| reviews | `list_reviews` | `course_id: int` | US-206 | `list[Review]` (own review first, never the author) | real |
+| reviews | `find_my_review` | `reviews: list[Review]` | US-206 | `Review \| None` | real |
+| reviews | `validate_review` | `rating: int \| None, comment: str` | US-206 | `dict[str, str]` | real |
+| reviews | `next_vote` | `current_vote: int, clicked_vote: int` | US-206 | `int` (same thumb again = 0) | real |
+| reviews | `save_review` | `course_id: int, rating: int \| None, comment: str` | US-206 | `ActionResult` (`data["errors"]` per field) | real |
+| reviews | `delete_my_review` | `course_id: int` | US-206 | `ActionResult` | real |
+| reviews | `vote` | `review_id: int, vote_value: int` (1, -1 or 0) | US-206 | `ActionResult` | real |
+| reviews | `set_hidden` | `review_id: int, hidden: bool` | US-206 (staff) | `ActionResult` | real |
 
 ## Database calls the services rely on
 
@@ -95,6 +104,12 @@ IDs: `profiles.id` / user ids are uuid strings; every other id (course, category
 | RPC `admin_replace_path_courses(p_path_id, p_course_ids bigint[])` | `admin.save_path` | Migration 0025. Staff only, one transaction. Errors `NOT_ALLOWED`, `INVALID_REQUEST`, `DUPLICATE_COURSE`, `PATH_NOT_FOUND`, `POSITION_TAKEN`. |
 | `email_outbox` unique `order_id` | `email_outbox.save_confirmation_email` | Migration 0020. A repeat save hits 23505 and is treated as "already saved". |
 | `email_outbox` columns `email_type`, `status` | `email_outbox` service | Migration 0030. `email_type` is `order_confirmation` (needs `order_id`) or `welcome` (no `order_id`); `status` is always `draft`. |
+| RPC `get_course_rating_summary(p_course_id)` | `reviews.get_rating_summary` | Migration 0035. Public. Returns `{review_count, average_rating, star_counts: {"5": n, ..., "1": n}}`; hidden reviews left out. |
+| RPC `get_course_reviews(p_course_id, p_limit)` | `reviews.list_reviews` | Migration 0035. Public. Rows `review_id, rating, comment, is_hidden, is_mine, helpful_count, not_helpful_count, my_vote, created_at, updated_at`. Never returns the author. Staff also get hidden reviews; an author gets their own hidden review. |
+| RPC `save_my_review(p_course_id, p_rating, p_comment)` | `reviews.save_review` | Migration 0035. Create or edit (one per learner per course). Errors `NOT_SIGNED_IN`, `INVALID_RATING`, `COMMENT_TOO_LONG`, `NOT_A_BUYER`. |
+| RPC `delete_my_review(p_course_id)` | `reviews.delete_my_review` | Migration 0035. Votes are deleted with the review. |
+| RPC `vote_on_review(p_review_id, p_vote)` | `reviews.vote` | Migration 0035. `p_vote` is 1, -1 or 0 (remove). Errors `NOT_SIGNED_IN`, `INVALID_VOTE`, `REVIEW_NOT_FOUND`, `OWN_REVIEW`. |
+| RPC `set_review_hidden(p_review_id, p_hidden)` | `reviews.set_hidden` | Migration 0035. Staff only (`NOT_ALLOWED`), audited as `review_hide` / `review_unhide`. Map all review errors with `reviews.REVIEW_ERRORS`. |
 | `email_outbox_one_welcome_per_user` | `email_outbox.save_welcome_email` | Migration 0030. A second welcome email hits 23505 and is treated as "already saved". RLS allows a welcome draft only for yourself, to your own email address. |
 
 ## Shared UI components (`app/components/`)

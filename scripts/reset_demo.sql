@@ -128,6 +128,11 @@ begin
   get diagnostics v_rows = row_count;
   raise notice 'Deleted % cart row(s)', v_rows;
 
+  -- Reviews need a purchase, and the orders are gone now. Votes are deleted with them (cascade).
+  delete from public.course_reviews;
+  get diagnostics v_rows = row_count;
+  raise notice 'Deleted % review(s)', v_rows;
+
   -- 2c. XP and badges back to "just signed up": keep only +50 for registering and First Step.
   delete from public.xp_events where action <> 'register';
   delete from public.user_badges where badge_code <> 'first_step';

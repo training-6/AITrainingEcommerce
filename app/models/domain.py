@@ -301,3 +301,26 @@ class UserRow(TypedDict):
     email: str  # from profiles.email
     role: Role
     created_at: str
+
+
+# ---------------------------------------------------------------- reviews (US-206)
+class Review(TypedDict):
+    """One review as the page sees it. There is NO user id or name on purpose:
+    reviews are anonymous to everyone (some learners are minors)."""
+
+    review_id: int
+    rating: int  # 1-5 stars
+    comment: str  # may be "" (a rating on its own is allowed)
+    is_hidden: bool  # hidden by staff; only staff and the author still see it
+    is_mine: bool  # written by the signed-in user
+    helpful_count: int  # thumbs up
+    not_helpful_count: int  # thumbs down
+    my_vote: int  # 1 = I said helpful, -1 = not helpful, 0 = no vote
+    created_at: str
+    updated_at: str
+
+
+class RatingSummary(TypedDict):
+    review_count: int
+    average_rating: float  # 0.0 when there are no reviews
+    star_counts: dict[int, int]  # {5: 10, 4: 3, 3: 0, 2: 1, 1: 0}
